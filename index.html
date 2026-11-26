@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaBank — Banca Digital</title>
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Estilos Web NovaBank (misma carpeta) -->
+  <link rel="stylesheet" href="novabank.css">
+</head>
+<body>
+
+  <!-- Notificación flotante (Bootstrap Toast) -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+    <div id="global-toast" class="toast align-items-center border-0 nb-toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body d-flex align-items-center gap-2">
+          <span id="global-toast-dot" class="nb-toast-dot"></span>
+          <span id="global-toast-msg">Mensaje del sistema</span>
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell" id="app-frame">
+
+    <!-- =========================================================
+         PANTALLA 0: LANDING / BIENVENIDA WEB
+         ========================================================= -->
+    <main id="view-welcome" class="screen welcome active">
+      <header class="web-landing-header">
+        <div class="brand">novabank<span class="brand-dot">.</span></div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="secondary-button header-btn" onclick="navigateTo('view-login')">
+            Iniciar sesión
+          </button>
+          <button type="button" class="primary-button header-btn" onclick="navigateTo('view-register')">
+            Abrir cuenta
+          </button>
+        </div>
+      </header>
+
+      <div class="welcome-grid">
+        <section class="welcome-copy">
+          <span class="hero-pill">BANCA DIGITAL DE ASOCIADOS</span>
+          <h1>Tu dinero, más simple.</h1>
+          <p>Una cuenta que se mueve a tu ritmo. Transfiere al instante entre asociados, canjea abonos y audita cada movimiento sin comisiones ocultas.</p>
+
+          <div class="welcome-actions">
+            <button type="button" class="primary-button" onclick="navigateTo('view-register')">
+              Abrir cuenta <span data-icon="arrowUpRight" data-size="19"></span>
+            </button>
+            <button type="button" class="secondary-button" onclick="navigateTo('view-login')">
+              Iniciar sesión
+            </button>
+          </div>
+          <small class="hero-footnote">Plataforma Web · Operaciones respaldadas con transacciones ACID en MySQL.</small>
+        </section>
+
+        <div class="welcome-graphic">
+          <div class="orbit orbit-one"><span></span></div>
+          <div class="orbit orbit-two"><span></span></div>
+          <div class="logo-disc">
+            <div class="brand brand-compact">nb</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 1: INICIO DE SESIÓN (LOGIN)
+         ========================================================= -->
+    <main id="view-login" class="screen login">
+      <div class="auth-visual-panel">
+        <button type="button" class="icon-button auth-back-btn" onclick="navigateTo('view-welcome')" aria-label="Volver">
+          <span data-icon="arrowLeft"></span>
+        </button>
+        <div class="auth-visual-copy">
+          <div class="brand text-white mb-3">novabank<span class="brand-dot">.</span></div>
+          <h2>Tu banca, siempre contigo.</h2>
+          <p>Accede desde cualquier navegador con control total de tu saldo y movimientos.</p>
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="top-bar d-lg-none">
+          <div class="top-side">
+            <button type="button" class="icon-button" onclick="navigateTo('view-welcome')" aria-label="Volver">
+              <span data-icon="arrowLeft"></span>
+            </button>
+          </div>
+          <div></div>
+          <div class="top-side right"></div>
+        </div>
+
+        <div class="login-content">
+          <div class="brand brand-compact">nb</div>
+          <div class="page-intro">
+            <h1>Qué gusto verte</h1>
+            <p>Ingresa tus datos para continuar.</p>
+          </div>
+
+          <form id="form-login" onsubmit="handleLogin(event)">
+            <label for="login-username">Usuario</label>
+            <input type="text" id="login-username" placeholder="Ej: carlos_mendoza" autocomplete="username" required>
+
+            <label for="login-password">Contraseña</label>
+            <div class="input-wrap">
+              <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required>
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="Mostrar contraseña">
+                <span data-icon="eye" data-size="20"></span>
+              </button>
+            </div>
+
+            <button class="primary-button mt-2" type="submit" id="btn-submit-login">
+              Iniciar sesión
+            </button>
+
+            <div class="or">
+              <span></span>o continúa con<span></span>
+            </div>
+
+            <button type="button" class="biometric-button" onclick="navigateTo('view-register')">
+              <span data-icon="profile" data-size="20"></span> Registrar nuevo asociado
+            </button>
+          </form>
+
+          <p class="login-footer">
+            ¿Aún no tienes cuenta? <b role="button" onclick="navigateTo('view-register')">Ábrela en minutos</b>
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 2: REGISTRO DE ASOCIADO (CLIENTE O ADMIN)
+         ========================================================= -->
+    <main id="view-register" class="screen login">
+      <div class="auth-visual-panel">
+        <button type="button" class="icon-button auth-back-btn" onclick="navigateTo('view-login')" aria-label="Volver">
+          <span data-icon="arrowLeft"></span>
+        </button>
+        <div class="auth-visual-copy">
+          <div class="brand text-white mb-3">novabank<span class="brand-dot">.</span></div>
+          <h2>Crea tu cuenta en segundos.</h2>
+          <p>Recibe un número de cuenta único listo para enviar y recibir transferencias.</p>
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="top-bar d-lg-none">
+          <div class="top-side">
+            <button type="button" class="icon-button" onclick="navigateTo('view-login')" aria-label="Volver">
+              <span data-icon="arrowLeft"></span>
+            </button>
+          </div>
+          <div></div>
+          <div class="top-side right"></div>
+        </div>
+
+        <div class="login-content">
+          <div class="brand brand-compact mb-3">nb</div>
+          <div class="page-intro">
+            <h1>Abre tu cuenta</h1>
+            <p>Obtén tu número de cuenta al instante.</p>
+          </div>
+
+          <form id="form-register" onsubmit="handleRegister(event)" class="mt-3">
+            <label for="reg-username">Nombre de usuario</label>
+            <input type="text" id="reg-username" placeholder="Ej: carlos_mendoza" required>
+
+            <label for="reg-phone">Número telefónico</label>
+            <input type="text" id="reg-phone" placeholder="Ej: 4491234567" required>
+
+            <label for="reg-password">Contraseña (mín. 4 caracteres)</label>
+            <div class="input-wrap">
+              <input type="password" id="reg-password" placeholder="••••••••" minlength="4" required>
+              <button type="button" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Mostrar contraseña">
+                <span data-icon="eye" data-size="20"></span>
+              </button>
+            </div>
+
+            <!-- Switch para registro de Administrador -->
+            <div class="admin-toggle-box mb-3">
+              <div>
+                <strong>Registrarse como Administrador</strong>
+                <small>Activa el campo de código de verificación</small>
+              </div>
+              <button type="button" id="reg-admin-switch" class="toggle" role="switch" aria-checked="false" onclick="toggleAdminSwitch()">
+                <i></i>
+              </button>
+              <input type="checkbox" id="reg-is-admin" class="d-none">
+            </div>
+
+            <div id="admin-code-group" class="d-none">
+              <label for="reg-admin-code">Código de verificación Admin</label>
+              <input type="text" id="reg-admin-code" placeholder="Ej: ADM-2026-MASTER">
+            </div>
+
+            <button class="primary-button" type="submit" id="btn-submit-register">
+              Registrar usuario <span data-icon="arrowUpRight" data-size="18"></span>
+            </button>
+          </form>
+
+          <p class="login-footer">
+            ¿Ya tienes cuenta? <b role="button" onclick="navigateTo('view-login')">Inicia sesión</b>
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         BARRA LATERAL / NAVEGACIÓN DE CLIENTE
+         ========================================================= -->
+    <nav id="client-nav" class="bottom-nav d-none">
+      <div class="desktop-nav-brand">
+        <div class="brand">novabank<span class="brand-dot">.</span></div>
+        <span>Banca digital web</span>
+      </div>
+
+      <p class="desktop-nav-label">MENÚ PRINCIPAL</p>
+
+      <button type="button" data-nav="view-home" class="active" onclick="navigateTo('view-home')">
+        <span><i data-icon="home" data-size="21"></i></span>
+        Inicio
+      </button>
+      <button type="button" data-nav="view-transfer" onclick="navigateTo('view-transfer')">
+        <span><i data-icon="send" data-size="21"></i></span>
+        Transferir
+      </button>
+      <button type="button" data-nav="view-deposit" onclick="navigateTo('view-deposit')">
+        <span><i data-icon="download" data-size="21"></i></span>
+        Depositar
+      </button>
+      <button type="button" data-nav="view-activity" onclick="openUserMovements()">
+        <span><i data-icon="chart" data-size="21"></i></span>
+        Actividad
+      </button>
+      <button type="button" data-nav="view-cards" onclick="navigateTo('view-cards')">
+        <span><i data-icon="card" data-size="21"></i></span>
+        Tarjetas
+      </button>
+      <button type="button" data-nav="view-profile" onclick="navigateTo('view-profile')">
+        <span><i data-icon="profile" data-size="21"></i></span>
+        Perfil
+      </button>
+
+      <div class="desktop-nav-support">
+        <div class="support-icon">
+          <span data-icon="shield" data-size="20"></span>
+        </div>
+        <strong>Banca protegida</strong>
+        <span>Transacciones ACID activas</span>
+        <button type="button" onclick="navigateTo('view-transfer')">Nueva transferencia</button>
+      </div>
+
+      <button type="button" class="desktop-nav-user" onclick="navigateTo('view-profile')">
+        <span id="nav-user-initials">NB</span>
+        <div>
+          <strong id="nav-user-name">Asociado</strong>
+          <small id="nav-user-account">Cuenta personal</small>
+        </div>
+        <span data-icon="dots" data-size="18"></span>
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         BARRA LATERAL / NAVEGACIÓN DE ADMINISTRADOR
+         ========================================================= -->
+    <nav id="admin-nav" class="bottom-nav d-none">
+      <div class="desktop-nav-brand">
+        <div class="brand">novabank<span class="brand-dot">.</span></div>
+        <span>Consola Administrativa</span>
+      </div>
+
+      <p class="desktop-nav-label">AUDITORÍA Y CONTROL</p>
+
+      <button type="button" data-admin-nav="view-admin" class="active" onclick="loadAdminClients()">
+        <span><i data-icon="profile" data-size="21"></i></span>
+        Clientes
+      </button>
+      <button type="button" onclick="handleLogout()">
+        <span><i data-icon="lock" data-size="21"></i></span>
+        Cerrar sesión
+      </button>
+
+      <div class="desktop-nav-support">
+        <div class="support-icon">
+          <span data-icon="shield" data-size="20"></span>
+        </div>
+        <strong>Modo Administrador</strong>
+        <span>Auditoría de cuentas y saldos</span>
+      </div>
+
+      <div class="desktop-nav-user">
+        <span id="admin-nav-initials">AD</span>
+        <div>
+          <strong id="admin-nav-name">Administrador</strong>
+          <small>Privilegios totales</small>
+        </div>
+      </div>
+    </nav>
+
+    <!-- =========================================================
+         PANTALLA 3: INICIO / DASHBOARD DEL CLIENTE
+         ========================================================= -->
+    <main id="view-home" class="screen app-screen">
+      <header class="dashboard-head">
+        <div>
+          <div class="brand brand-compact d-lg-none">nb</div>
+          <span>Hola, <strong id="home-greeting-name" class="fw-bold">Asociado</strong></span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-dark btn-sm rounded-pill px-3 fw-bold d-none d-md-inline-flex align-items-center gap-1" onclick="navigateTo('view-transfer')">
+            Transferir <span data-icon="arrowUpRight" data-size="15"></span>
+          </button>
+          <button type="button" class="icon-button notification" onclick="refreshUserSession()" title="Actualizar saldo">
+            <span data-icon="bell" data-size="20"></span>
+            <i></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-content dashboard-grid">
+        <div class="dashboard-left">
+          <!-- Tarjeta de Saldo Real -->
+          <section class="balance-card">
+            <div class="balance-label">
+              <span>Saldo disponible</span>
+              <button type="button" class="text-secondary p-0 border-0 bg-transparent" onclick="toggleHomeBalance()" aria-label="Ocultar o mostrar saldo">
+                <span id="home-eye-icon" data-icon="eye" data-size="18"></span>
+              </button>
+            </div>
+            <h1 id="home-balance-display">
+              $0<span>.00</span>
+            </h1>
+            <div class="balance-meta">
+              <span>Cuenta: <strong id="home-account-number" class="text-white fw-semibold">4001-0000-0000</strong></span>
+              <div class="mini-brand">nb</div>
+            </div>
+          </section>
+
+          <!-- Accesos Rápidos -->
+          <div class="quick-actions">
+            <button type="button" onclick="navigateTo('view-transfer')">
+              <span><i data-icon="send" data-size="21"></i></span>
+              Transferir
+            </button>
+            <button type="button" onclick="navigateTo('view-deposit')">
+              <span><i data-icon="download" data-size="21"></i></span>
+              Ingresar
+            </button>
+            <button type="button" onclick="openUserMovements()">
+              <span><i data-icon="chart" data-size="21"></i></span>
+              Movimientos
+            </button>
+            <button type="button" onclick="navigateTo('view-cards')">
+              <span><i data-icon="card" data-size="21"></i></span>
+              Tarjetas
+            </button>
+          </div>
+
+          <!-- Insight Card -->
+          <section class="insight-card" role="button" onclick="openUserMovements()">
+            <div class="insight-icon">
+              <span data-icon="chart" data-size="20"></span>
+            </div>
+            <div>
+              <small>Resumen de actividad</small>
+              <strong id="home-insight-title">Cuenta activa y verificada</strong>
+              <span id="home-insight-sub"> · Consulta tus movimientos en tiempo real</span>
+            </div>
+            <span data-icon="chevron" data-size="18"></span>
+          </section>
+        </div>
+
+        <!-- Últimos Movimientos desde MySQL -->
+        <section class="section-block dashboard-right">
+          <div class="section-title">
+            <h2>Últimos movimientos</h2>
+            <button type="button" onclick="openUserMovements()">Ver todos</button>
+          </div>
+          <div id="home-movements-list" class="movement-list">
+            <p class="text-muted small mb-0">Cargando movimientos...</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 4: TRANSFERENCIAS ENTRE ASOCIADOS
+         ========================================================= -->
+    <main id="view-transfer" class="screen app-screen">
+      <header class="top-bar">
+        <div class="top-side">
+          <button type="button" class="icon-button" onclick="refreshAndGoHome()" aria-label="Volver">
+            <span data-icon="arrowLeft"></span>
+          </button>
+        </div>
+        <h1>Transferir</h1>
+        <div class="top-side right">
+          <button type="button" class="icon-button" onclick="clearTransferForm()" title="Limpiar formulario">
+            <span data-icon="trash" data-size="18"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-content transfer-content">
+        <div class="transfer-left">
+          <!-- Búsqueda AJAX y Destinatario -->
+          <div class="position-relative">
+            <label class="nb-label">Destinatario</label>
+            <div class="search-box">
+              <span data-icon="search" data-size="19"></span>
+              <input type="text" id="tr-target" placeholder="Buscar por usuario o número de cuenta..." onkeyup="searchRecipients()" autocomplete="off">
+            </div>
+            <!-- Autocompletado en tiempo real -->
+            <div id="tr-suggestions" class="nb-autocomplete d-none"></div>
+          </div>
+
+          <div class="contacts">
+            <div class="section-title">
+              <h2>Frecuentes</h2>
+              <button type="button" onclick="document.getElementById('tr-target').focus()">Buscar</button>
+            </div>
+            <div id="tr-frequent-list" class="contact-row">
+              <small class="text-muted">Escribe en el buscador para encontrar asociados.</small>
+            </div>
+          </div>
+
+          <div class="recipient">
+            <span id="tr-recipient-avatar" class="avatar lime">?</span>
+            <div>
+              <small>Enviar a</small>
+              <strong id="tr-recipient-name">Selecciona un destinatario</strong>
+              <span id="tr-recipient-account" class="text-muted" style="font-size: 11px;">Usa el buscador superior</span>
+            </div>
+            <span data-icon="chevron" data-size="18"></span>
+          </div>
+        </div>
+
+        <div class="transfer-right">
+          <!-- Monto, Teclado Numérico y Envío -->
+          <section class="amount-area">
+            <small>¿Cuánto quieres enviar?</small>
+            <div class="amount">
+              <span>$</span><span id="tr-amount-text">0</span>
+            </div>
+            <p>Saldo disponible: <strong id="tr-available-balance">$0.00</strong> MXN</p>
+          </section>
+
+          <div class="concept">
+            <input type="text" id="tr-concept" placeholder="Agregar concepto (opcional)" maxlength="30" oninput="document.getElementById('tr-concept-count').textContent = this.value.length + '/30'">
+            <span id="tr-concept-count">0/30</span>
+          </div>
+
+          <div class="keypad">
+            <button type="button" onclick="pressKeypad('1')">1</button>
+            <button type="button" onclick="pressKeypad('2')">2</button>
+            <button type="button" onclick="pressKeypad('3')">3</button>
+            <button type="button" onclick="pressKeypad('4')">4</button>
+            <button type="button" onclick="pressKeypad('5')">5</button>
+            <button type="button" onclick="pressKeypad('6')">6</button>
+            <button type="button" onclick="pressKeypad('7')">7</button>
+            <button type="button" onclick="pressKeypad('8')">8</button>
+            <button type="button" onclick="pressKeypad('9')">9</button>
+            <button type="button" onclick="pressKeypad('.')">.</button>
+            <button type="button" onclick="pressKeypad('0')">0</button>
+            <button type="button" onclick="pressKeypad('back')">⌫</button>
+          </div>
+
+          <button type="button" id="btn-submit-transfer" class="primary-button send-button" disabled onclick="submitTransfer()">
+            Enviar dinero <span data-icon="arrowUpRight" data-size="18"></span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 5: INGRESO DE CAPITAL MEDIANTE CÓDIGO (DEPÓSITO)
+         ========================================================= -->
+    <main id="view-deposit" class="screen app-screen">
+      <header class="top-bar">
+        <div class="top-side">
+          <button type="button" class="icon-button" onclick="refreshAndGoHome()" aria-label="Volver">
+            <span data-icon="arrowLeft"></span>
+          </button>
+        </div>
+        <h1>Ingresar dinero</h1>
+        <div class="top-side right"></div>
+      </header>
+
+      <div class="scroll-content">
+        <div class="deposit-grid">
+          <section class="balance-card h-auto">
+            <div class="balance-label">
+              <span>Abono directo a cuenta</span>
+              <span class="badge rounded-pill text-dark" style="background:#b8f25a; font-size:10px;">VALIDACIÓN DE CÓDIGO</span>
+            </div>
+            <h2 class="text-white fw-bold mt-3 mb-2" style="font-size: 24px; letter-spacing: -0.6px;">
+              Canje de código de depósito
+            </h2>
+            <p class="text-secondary mb-4" style="font-size: 13px;">
+              El monto ingresado debe coincidir exactamente con el valor asignado al código de validación en el sistema.
+            </p>
+            <div class="balance-meta pt-3 border-top border-secondary border-opacity-25">
+              <span>Cuenta destino: <strong id="dep-account-label" class="text-white">4001-0000-0000</strong></span>
+              <div class="mini-brand">nb</div>
+            </div>
+          </section>
+
+          <section class="deposit-form-card">
+            <label class="nb-label">Montos rápidos ($ MXN)</label>
+            <div class="quick-amounts-grid mb-3">
+              <button type="button" class="quick-chip" onclick="selectDepositPreset(500, 'DEP-500-MXN')">$500</button>
+              <button type="button" class="quick-chip" onclick="selectDepositPreset(1000, 'DEP-1000-MXN')">$1,000</button>
+              <button type="button" class="quick-chip" onclick="selectDepositPreset(2500, 'DEP-2500-MXN')">$2,500</button>
+              <button type="button" class="quick-chip" onclick="selectDepositPreset(5000, 'DEP-5000-MXN')">$5,000</button>
+            </div>
+
+            <div class="mb-3">
+              <label for="dep-amount" class="nb-label">Cantidad a ingresar a la cuenta ($ MXN)</label>
+              <input type="number" id="dep-amount" class="nb-input" step="0.01" min="0.01" placeholder="Ej: 1000.00">
+            </div>
+
+            <div class="mb-4">
+              <label for="dep-code" class="nb-label">Código de validación</label>
+              <input type="text" id="dep-code" class="nb-input text-uppercase" placeholder="Ej: DEP-1000-MXN">
+            </div>
+
+            <button type="button" id="btn-submit-deposit" class="primary-button" onclick="submitDeposit()">
+              Validar y depositar <span data-icon="check" data-size="18"></span>
+            </button>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 6: ACTIVIDAD / HISTORIAL DE MOVIMIENTOS
+         ========================================================= -->
+    <main id="view-activity" class="screen app-screen">
+      <header class="top-bar">
+        <div class="top-side">
+          <button type="button" class="icon-button d-lg-none" onclick="refreshAndGoHome()" aria-label="Volver">
+            <span data-icon="arrowLeft"></span>
+          </button>
+        </div>
+        <h1>Actividad</h1>
+        <div class="top-side right">
+          <button type="button" class="icon-button" onclick="openUserMovements()" title="Actualizar historial">
+            <span data-icon="search" data-size="20"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-content activity-content">
+        <div class="filter-tabs">
+          <button type="button" class="active" onclick="filterMovements('ALL', this)">Todos</button>
+          <button type="button" onclick="filterMovements('IN', this)">Ingresos</button>
+          <button type="button" onclick="filterMovements('OUT', this)">Enviados</button>
+        </div>
+
+        <section class="spend-summary">
+          <small>Volumen total operado</small>
+          <h1 id="act-total-volume">$0<span>.00</span></h1>
+          <p><b id="act-badge-count">0 operaciones</b> registradas en esta cuenta</p>
+
+          <div class="donut-area">
+            <div id="act-donut-chart" class="donut">
+              <div>
+                <b id="act-donut-total">0</b>
+                <small>movimientos</small>
+              </div>
+            </div>
+            <div class="legend">
+              <div>
+                <i class="black"></i>
+                <span>
+                  <b>Enviadas</b>
+                  <small id="act-legend-sent">$0.00 · 0%</small>
+                </span>
+              </div>
+              <div>
+                <i class="lime"></i>
+                <span>
+                  <b>Recibidas</b>
+                  <small id="act-legend-received">$0.00 · 0%</small>
+                </span>
+              </div>
+              <div>
+                <i class="gray"></i>
+                <span>
+                  <b>Depósitos</b>
+                  <small id="act-legend-deposits">$0.00 · 0%</small>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="section-title">
+            <h2>Movimientos</h2>
+            <button type="button" onclick="refreshAndGoHome()">Volver al panel</button>
+          </div>
+          <div id="activity-movements-list" class="movement-list">
+            <p class="text-muted small">Sin movimientos registrados.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 7: TARJETAS (VINCULADA A LA CUENTA)
+         ========================================================= -->
+    <main id="view-cards" class="screen app-screen">
+      <header class="top-bar">
+        <div class="top-side"></div>
+        <h1>Mis tarjetas</h1>
+        <div class="top-side right">
+          <button type="button" class="icon-button" onclick="navigateTo('view-deposit')" title="Ingresar dinero">
+            <span data-icon="plus"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-content cards-content">
+        <div class="cards-left">
+          <div class="card-tabs">
+            <button type="button" id="tab-card-virtual" class="active" onclick="switchCardType(false)">Virtual</button>
+            <button type="button" id="tab-card-physical" onclick="switchCardType(true)">Física</button>
+          </div>
+
+          <section id="nb-bank-card" class="bank-card">
+            <div class="bank-card-top">
+              <div id="card-brand-logo" class="brand brand-compact text-white">nb</div>
+              <span data-icon="wifi" data-size="25"></span>
+            </div>
+            <div id="card-number-display" class="card-number">••••  ••••  ••••  0000</div>
+            <div class="card-bottom">
+              <div>
+                <small>TITULAR</small>
+                <strong id="card-holder-name">ASOCIADO NOVABANK</strong>
+              </div>
+              <div>
+                <small>VENCE</small>
+                <strong id="card-expiry-display">••/••</strong>
+              </div>
+              <div>
+                <small>CVV</small>
+                <strong id="card-cvv-display">•••</strong>
+              </div>
+            </div>
+          </section>
+
+          <div class="card-dots">
+            <i id="dot-virtual" class="active"></i>
+            <i id="dot-physical"></i>
+          </div>
+
+          <button type="button" class="reveal-button" onclick="toggleCardDetails()">
+            <span id="card-reveal-icon" data-icon="eye" data-size="19"></span>
+            <span id="card-reveal-text">Mostrar datos</span>
+          </button>
+        </div>
+
+        <section class="settings-card cards-right">
+          <div class="setting-row">
+            <span class="setting-icon"><i data-icon="lock" data-size="19"></i></span>
+            <div>
+              <strong>Congelar tarjeta</strong>
+              <small>Bloquea pagos temporalmente</small>
+            </div>
+            <button type="button" id="toggle-freeze" class="toggle" role="switch" aria-checked="false" onclick="toggleCardSwitch('toggle-freeze')">
+              <i></i>
+            </button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-icon"><i data-icon="chart" data-size="19"></i></span>
+            <div>
+              <strong>Límite diario</strong>
+              <small>$15,000.00 MXN</small>
+            </div>
+            <button type="button" id="toggle-limit" class="toggle on" role="switch" aria-checked="true" onclick="toggleCardSwitch('toggle-limit')">
+              <i></i>
+            </button>
+          </div>
+          <button type="button" class="setting-row link-row" onclick="navigateTo('view-transfer')">
+            <span class="setting-icon"><i data-icon="send" data-size="19"></i></span>
+            <div>
+              <strong>Transferir desde esta cuenta</strong>
+              <small>Envío inmediato a otros asociados</small>
+            </div>
+            <span data-icon="chevron" data-size="18"></span>
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 8: PERFIL DEL ASOCIADO
+         ========================================================= -->
+    <main id="view-profile" class="screen app-screen">
+      <header class="top-bar">
+        <div class="top-side"></div>
+        <h1>Perfil</h1>
+        <div class="top-side right">
+          <button type="button" class="icon-button" onclick="refreshUserSession()" title="Sincronizar cuenta">
+            <span data-icon="settings" data-size="20"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-content profile-content">
+        <section class="profile-head">
+          <div class="profile-avatar">
+            <span id="prof-initials">NB</span>
+            <span><i data-icon="check" data-size="12"></i></span>
+          </div>
+          <h2 id="prof-username">usuario</h2>
+          <p id="prof-phone">Teléfono: —</p>
+          <span class="verified">Cuenta verificada</span>
+
+          <div class="footer-brand mt-4">
+            <div class="brand">novabank<span class="brand-dot">.</span></div>
+            <span>Versión 2.4.1 · Sistema de Asociados</span>
+          </div>
+        </section>
+
+        <div class="profile-right">
+          <section class="account-card">
+            <small>CUENTA NOVABANK</small>
+            <div>
+              <span>NÚMERO DE CUENTA</span>
+              <strong id="prof-account-number">4001-0000-0000</strong>
+            </div>
+            <button type="button" onclick="copyAccountNumber()">
+              <span id="prof-copy-icon" data-icon="copy" data-size="18"></span>
+              <span id="prof-copy-text">Copiar cuenta</span>
+            </button>
+          </section>
+
+          <section class="menu-card">
+            <button type="button" class="setting-row link-row" onclick="openUserMovements()">
+              <span class="setting-icon"><i data-icon="chart" data-size="19"></i></span>
+              <div>
+                <strong>Historial de movimientos</strong>
+                <small>Transferencias enviadas, recibidas y depósitos</small>
+              </div>
+              <span data-icon="chevron" data-size="18"></span>
+            </button>
+            <button type="button" class="setting-row link-row" onclick="navigateTo('view-deposit')">
+              <span class="setting-icon"><i data-icon="download" data-size="19"></i></span>
+              <div>
+                <strong>Ingresar dinero</strong>
+                <small>Canje de códigos de depósito</small>
+              </div>
+              <span data-icon="chevron" data-size="18"></span>
+            </button>
+            <button type="button" class="setting-row link-row" onclick="navigateTo('view-cards')">
+              <span class="setting-icon"><i data-icon="shield" data-size="19"></i></span>
+              <div>
+                <strong>Seguridad</strong>
+                <small>Gestión de tarjeta virtual y física</small>
+              </div>
+              <span data-icon="chevron" data-size="18"></span>
+            </button>
+          </section>
+
+          <button type="button" class="logout" onclick="handleLogout()">Cerrar sesión</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 9: CONSOLA DE ADMINISTRADOR (DIRECTORIO CLIENTES)
+         ========================================================= -->
+    <main id="view-admin" class="screen app-screen">
+      <header class="top-bar">
+        <div class="top-side"></div>
+        <h1>Directorio de Clientes</h1>
+        <div class="top-side right">
+          <button type="button" class="icon-button" onclick="loadAdminClients()" title="Actualizar directorio">
+            <span data-icon="search" data-size="19"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-content">
+        <!-- Tarjetas KPI Bootstrap -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-md-6">
+            <div class="balance-card h-auto py-3 px-4">
+              <div class="balance-label"><span>Clientes registrados en el sistema</span></div>
+              <h2 id="admin-kpi-count" class="text-white fw-bold mt-2 mb-0" style="font-size: 32px;">0</h2>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="insight-card h-100 py-3 px-4">
+              <div class="insight-icon"><span data-icon="wallet" data-size="20"></span></div>
+              <div>
+                <small>Capital total administrado</small>
+                <strong id="admin-kpi-capital" style="font-size: 20px;">$0.00 MXN</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filtro rápido -->
+        <div class="search-box mb-3" style="max-width: 440px;">
+          <span data-icon="search" data-size="18"></span>
+          <input type="text" id="admin-filter-input" placeholder="Filtrar por usuario, teléfono o N° de cuenta..." oninput="filterAdminTable()">
+        </div>
+
+        <!-- Tabla Bootstrap Responsiva -->
+        <div class="admin-table-card">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 nb-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Usuario</th>
+                  <th>Teléfono</th>
+                  <th>N° Cuenta</th>
+                  <th>Saldo</th>
+                  <th class="text-end">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="admin-clients-tbody">
+                <tr><td colspan="6" class="text-center text-muted py-4">Cargando clientes...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================================
+         PANTALLA 10: EXPEDIENTE DE CLIENTE (AUDITORÍA ADMIN)
+         ========================================================= -->
+    <main id="view-client-detail" class="screen app-screen">
+      <header class="top-bar">
+        <div class="top-side">
+          <button type="button" class="icon-button" onclick="loadAdminClients()" aria-label="Volver a clientes">
+            <span data-icon="arrowLeft"></span>
+          </button>
+        </div>
+        <h1>Expediente de Cliente</h1>
+        <div class="top-side right">
+          <button type="button" class="btn btn-dark btn-sm rounded-pill px-3 fw-bold" style="font-size: 12px;" onclick="loadAdminClients()">
+            Volver a clientes
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-content">
+        <section class="balance-card h-auto mb-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <small class="text-secondary text-uppercase" style="font-size: 10px; letter-spacing: 1px;">AUDITORÍA ADMINISTRATIVA</small>
+              <h2 id="det-username" class="text-white fw-bold mt-1 mb-1" style="font-size: 26px;">—</h2>
+              <div class="text-secondary" style="font-size: 13px;">
+                Cuenta: <strong id="det-account" class="text-white">—</strong> · Tel: <span id="det-phone">—</span>
+              </div>
+            </div>
+            <div class="text-md-end">
+              <small class="text-secondary d-block" style="font-size: 11px;">Saldo actual</small>
+              <h1 class="mt-1 mb-0" style="font-size: 32px;">$<span id="det-balance">0.00</span> <span style="font-size: 14px;">MXN</span></h1>
+            </div>
+          </div>
+        </section>
+
+        <div class="section-title">
+          <h2>Movimientos del cliente en consulta</h2>
+        </div>
+
+        <div class="admin-table-card">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 nb-table">
+              <thead>
+                <tr>
+                  <th>Fecha del movimiento</th>
+                  <th>Tipo</th>
+                  <th>Cantidad transferida</th>
+                  <th>Destinatario / Origen</th>
+                </tr>
+              </thead>
+              <tbody id="det-movements-tbody">
+                <tr><td colspan="4" class="text-center text-muted py-4">Sin movimientos registrados.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Bootstrap 5.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Lógica AJAX + Controlador de Vistas (misma carpeta) -->
+  <script src="app.js"></script>
+</body>
+</html>
